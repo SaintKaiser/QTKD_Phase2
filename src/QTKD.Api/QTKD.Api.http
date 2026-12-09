@@ -1,0 +1,120 @@
+@QTKD.Api_HostAddress = http://localhost:5241
+@customerId = 3
+@contractId = 2
+@priceListId = 2
+@priceItemId = 3
+
+### Tạo khách hàng, rồi cập nhật customerId theo phản hồi 201
+POST {{QTKD.Api_HostAddress}}/api/customers
+Content-Type: application/json
+
+{
+  "customerCode": "KH-T6-001",
+  "name": "Công ty Minh Phát Demo"
+}
+
+### Xem danh sách khách hàng
+GET {{QTKD.Api_HostAddress}}/api/customers
+
+### Xem chi tiết khách hàng
+GET {{QTKD.Api_HostAddress}}/api/customers/{{customerId}}
+
+### Cập nhật khách hàng
+PUT {{QTKD.Api_HostAddress}}/api/customers/{{customerId}}
+Content-Type: application/json
+
+{
+  "customerCode": "KH-T6-001",
+  "name": "Công ty Minh Phát Demo",
+  "contactInfo": "demo@example.test",
+  "status": "Active"
+}
+
+### Tạo hợp đồng chưa đủ điều kiện gửi, rồi cập nhật contractId
+POST {{QTKD.Api_HostAddress}}/api/contracts
+Content-Type: application/json
+
+{
+  "contractNo": "HD-T6-001",
+  "customerId": {{customerId}},
+  "title": "Hợp đồng demo Tuần 06",
+  "startDate": "2026-12-01",
+  "endDate": "2027-12-31",
+  "contractValue": 50000000
+}
+
+### Gửi lần đầu để thấy 400 CTR-02
+POST {{QTKD.Api_HostAddress}}/api/contracts/{{contractId}}/submit
+
+### Xem chi tiết. Sau lần gửi lỗi, trạng thái vẫn là Draft
+GET {{QTKD.Api_HostAddress}}/api/contracts/{{contractId}}
+
+### Bổ sung nội dung. Thử gửi lại request này sau khi submit thành công để thấy 409 CTR-01
+PUT {{QTKD.Api_HostAddress}}/api/contracts/{{contractId}}
+Content-Type: application/json
+
+{
+  "contractNo": "HD-T6-001",
+  "customerId": {{customerId}},
+  "title": "Hợp đồng demo Tuần 06",
+  "startDate": "2026-12-01",
+  "endDate": "2027-12-31",
+  "contractValue": 50000000,
+  "serviceTerms": "Vận chuyển và lưu kho container"
+}
+
+### Gửi hợp đồng hợp lệ. Lần đầu được 200 PendingApproval, lần kế tiếp được 409
+POST {{QTKD.Api_HostAddress}}/api/contracts/{{contractId}}/submit
+
+### Đọc lại hợp đồng sau khi gửi
+GET {{QTKD.Api_HostAddress}}/api/contracts/{{contractId}}
+
+### Tạo bảng giá, rồi cập nhật priceListId
+POST {{QTKD.Api_HostAddress}}/api/price-lists
+Content-Type: application/json
+
+{
+  "code": "BG-T6-001",
+  "name": "Bảng giá demo",
+  "customerId": {{customerId}},
+  "contractId": {{contractId}},
+  "serviceGroup": "Logistics",
+  "effectiveDate": "2026-12-01",
+  "expiryDate": "2027-12-31"
+}
+
+### Xem danh sách bảng giá
+GET {{QTKD.Api_HostAddress}}/api/price-lists
+
+### Xem chi tiết bảng giá
+GET {{QTKD.Api_HostAddress}}/api/price-lists/{{priceListId}}
+
+### Thêm hạng mục rồi cập nhật priceItemId
+POST {{QTKD.Api_HostAddress}}/api/price-lists/{{priceListId}}/items
+Content-Type: application/json
+
+{
+  "serviceCode": "LIFT20-T6",
+  "serviceName": "Bốc xếp container 20ft",
+  "unit": "Container",
+  "unitPrice": 850000,
+  "currency": "VND"
+}
+
+### Xem danh sách hạng mục
+GET {{QTKD.Api_HostAddress}}/api/price-lists/{{priceListId}}/items
+
+### Xem chi tiết hạng mục
+GET {{QTKD.Api_HostAddress}}/api/price-lists/{{priceListId}}/items/{{priceItemId}}
+
+### Thử thêm hạng mục đơn giá 0 để thấy 400 INVALID_UNIT_PRICE
+POST {{QTKD.Api_HostAddress}}/api/price-lists/{{priceListId}}/items
+Content-Type: application/json
+
+{
+  "serviceCode": "LIFT20-INVALID",
+  "serviceName": "Hạng mục thử lỗi",
+  "unit": "Container",
+  "unitPrice": 0
+}
+###

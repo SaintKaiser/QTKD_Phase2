@@ -1,0 +1,17 @@
+# .NET / Visual Studio / Rider / VS Code
+bin/
+obj/
+out/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln.docstates
+TestResults/
+*.trx
+
+# Sensitive local configuration (never commit database passwords)
+appsettings.Development.json
+appsettings.*.local.json
+.env
