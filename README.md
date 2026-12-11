@@ -61,10 +61,12 @@ $env:ConnectionStrings__DefaultConnection = "Host=localhost;Port=5432;Database=q
 
 ## 2. Chạy Migration tạo bảng trong PostgreSQL
 
-Chạy lệnh sau tại thư mục gốc repository:
+Khi mới clone repository về, cần `restore` và `build` trước để `dotnet-ef` đọc được metadata của project, sau đó mới chạy migration tại thư mục gốc:
 
 ```bash
-dotnet ef database update --project src/QTKD.Api
+dotnet restore
+dotnet build
+dotnet ef database update --project src/QTKD.Api --startup-project src/QTKD.Api
 ```
 
 Sau khi chạy xong, database `qtkd_db` sẽ có 4 bảng chính:
