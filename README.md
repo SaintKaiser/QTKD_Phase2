@@ -134,3 +134,33 @@ JOIN price_items pi ON pi."PriceListId" = pl."Id";
 - [Minh chứng chạy demo với PostgreSQL](docs/week-06-demo.png)
 
 Chạy PostgreSQL và API theo các bước trên. Mở Swagger hoặc tệp request mẫu và lần lượt tạo khách hàng, tạo hợp đồng nháp, thử gửi khi thiếu điều khoản, bổ sung điều khoản rồi gửi lại. Thay các ID trong request bằng ID do API trả về. Tuần 06 dùng schema và migration đã có ở Tuần 05.
+
+---
+
+## 6. Kiểm thử tự động (Tuần 07)
+
+Project kiểm thử xUnit nằm tại `tests/QTKD.Tests/` và sử dụng database PostgreSQL kiểm thử riêng **`qtkd_test_db`** (tự động đọc cấu hình kết nối từ `user-secrets` hoặc biến môi trường `QTKD_TEST_CONNECTION_STRING`, không chạm vào `qtkd_db`).
+
+### Chạy toàn bộ test (Unit + Integration)
+
+```bash
+dotnet test
+```
+
+### Chạy riêng từng nhóm test
+
+```bash
+# Chỉ chạy Unit Test (CTR-01, CTR-02, CTR-03)
+dotnet test --filter "Category=Unit"
+
+# Chỉ chạy Integration Test (TC01–TC08 với PostgreSQL qtkd_test_db)
+dotnet test --filter "Category=Integration"
+```
+
+### Lưu kết quả ra file TRX
+
+```bash
+dotnet test --logger "trx;LogFileName=..\..\docs\test-results.trx"
+```
+
+Xem chi tiết bảng kết quả `TC01–TC08` tại [docs/week-07-testing.md](docs/week-07-testing.md).
